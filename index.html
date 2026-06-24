@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ViewTube</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #181818;
+    --bg3: #272727;
+    --text: #f1f1f1;
+    --text2: #aaa;
+    --text3: #717171;
+    --red: #ff0000;
+    --border: rgba(255,255,255,0.1);
+    --sidebar-w: 240px;
+    --header-h: 56px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Roboto', Arial, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button { background: none; border: none; cursor: pointer; color: inherit; font-family: inherit; }
+  input, textarea { font-family: inherit; }
+
+  /* ── Header ── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--header-h);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px; gap: 16px;
+  }
+
+  .header-left { display: flex; align-items: center; gap: 16px; flex: 0 0 auto; width: 220px; }
+
+  .menu-btn { padding: 8px; border-radius: 50%; transition: background 0.1s; }
+  .menu-btn:hover { background: var(--bg3); }
+  .menu-btn svg { display: block; }
+
+  .logo { display: flex; align-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
+  .logo-icon { color: var(--red); font-size: 22px; }
+  .logo-text { letter-spacing: -0.5px; }
+  .logo-text span { font-weight: 300; color: var(--text2); }
+
+  .search-bar {
+    flex: 1; max-width: 640px; margin: 0 auto;
+    display: flex; align-items: center; gap: 0;
+  }
+  .search-bar input {
+    flex: 1; height: 40px;
+    background: #121212; border: 1px solid #303030;
+    border-right: none; border-radius: 40px 0 0 40px;
+    color: var(--text); font-size: 16px; padding: 0 16px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .search-bar input:focus { border-color: #1c62b9; }
+  .search-bar input::placeholder { color: var(--text3); }
+  .search-btn {
+    height: 40px; width: 64px;
+    background: var(--bg3); border: 1px solid #303030;
+    border-radius: 0 40px 40px 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s;
+  }
+  .search-btn:hover { background: #3f3f3f; }
+  .mic-btn {
+    width: 40px; height: 40px; margin-left: 8px;
+    border-radius: 50%; background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s;
+  }
+  .mic-btn:hover { background: #3f3f3f; }
+
+  .header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.1s; position: relative;
+  }
+  .icon-btn:hover { background: var(--bg3); }
+  .badge {
+    position: absolute; top: 4px; right: 4px;
+    background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700; border-radius: 10px;
+    padding: 1px 4px; line-height: 1.4;
+  }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: #065fd4; display: flex; align-items: center;
+    justify-content: center; font-weight: 600; font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; padding-top: var(--header-h); }
+
+  /* ── Sidebar ── */
+  aside {
+    width: var(--sidebar-w); flex-shrink: 0;
+    position: fixed; top: var(--header-h); bottom: 0; left: 0;
+    overflow-y: auto; padding: 12px 0;
+    background: var(--bg);
+    scrollbar-width: none;
+  }
+  aside::-webkit-scrollbar { display: none; }
+
+  .nav-section { padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+  .nav-section:last-child { border-bottom: none; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 24px;
+    padding: 0 24px; height: 40px; border-radius: 10px;
+    margin: 0 8px; cursor: pointer; transition: background 0.1s;
+    font-size: 14px;
+  }
+  .nav-item:hover { background: var(--bg3); }
+  .nav-item.active { background: var(--bg3); font-weight: 600; }
+  .nav-item svg { flex-shrink: 0; }
+
+  .section-title {
+    font-size: 14px; font-weight: 600; padding: 8px 24px 4px;
+    color: var(--text);
+  }
+
+  .channel-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 0 24px; height: 40px; cursor: pointer;
+    border-radius: 10px; margin: 0 8px; transition: background 0.1s;
+  }
+  .channel-item:hover { background: var(--bg3); }
+  .ch-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* ── Main ── */
+  main { margin-left: var(--sidebar-w); flex: 1; min-height: calc(100vh - var(--header-h)); }
+
+  /* ── Chips / Filters ── */
+  .chips-bar {
+    position: sticky; top: var(--header-h); z-index: 50;
+    background: var(--bg); padding: 12px 24px;
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .chips-bar::-webkit-scrollbar { display: none; }
+
+  .chip {
+    padding: 6px 12px; border-radius: 8px; font-size: 14px;
+    background: var(--bg3); color: var(--text); cursor: pointer;
+    white-space: nowrap; transition: background 0.1s; flex-shrink: 0;
+    border: none;
+  }
+  .chip:hover { background: #3f3f3f; }
+  .chip.active { background: var(--text); color: var(--bg); }
+
+  /* ── Video Grid ── */
+  .video-grid {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px 12px;
+  }
+
+  .video-card { cursor: pointer; }
+  .thumb-wrap {
+    position: relative; width: 100%;
+    padding-top: 56.25%; border-radius: 12px; overflow: hidden;
+    background: var(--bg3);
+  }
+  .thumb-wrap img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transition: transform 0.25s;
+  }
+  .video-card:hover .thumb-wrap img { transform: scale(1.03); }
+  .duration {
+    position: absolute; bottom: 8px; right: 8px;
+    background: rgba(0,0,0,0.8); color: #fff;
+    font-size: 12px; font-weight: 600; padding: 2px 5px; border-radius: 4px;
+  }
+  .live-badge {
+    position: absolute; bottom: 8px; right: 8px;
+    background: var(--red); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+  }
+  .hover-progress {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: var(--red); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .video-card:hover .hover-progress { transform: scaleX(0.35); }
+
+  .video-meta { display: flex; gap: 12px; padding: 12px 0 4px; }
+  .ch-thumb {
+    width: 36px; height: 36px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 700;
+    cursor: pointer; margin-top: 2px;
+  }
+  .video-info { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 14px; font-weight: 600; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+    color: var(--text);
+  }
+  .ch-name { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .ch-name:hover { color: var(--text); }
+  .video-stats { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+  /* ── Watch Page ── */
+  .watch-page { display: none; padding: 24px; gap: 24px; }
+  .watch-page.active {
+    display: grid;
+    grid-template-columns: 1fr 402px;
+  }
+
+  .player-col { min-width: 0; }
+
+  .player-wrap {
+    width: 100%; padding-top: 56.25%; position: relative;
+    background: #000; border-radius: 12px; overflow: hidden;
+  }
+  .player-wrap iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+  }
+  .player-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; background: #111;
+  }
+  .play-big {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .play-big:hover { background: rgba(255,255,255,0.2); }
+
+  .video-title-large {
+    font-size: 20px; font-weight: 600; line-height: 1.3;
+    margin: 16px 0 12px;
+  }
+
+  .video-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .action-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 20px;
+    background: var(--bg3); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .action-btn:hover { background: #3f3f3f; }
+  .action-btn.like-active { background: #263f5a; color: #3ea6ff; }
+
+  .channel-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 16px 0; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .ch-row-thumb {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; flex-shrink: 0; cursor: pointer;
+  }
+  .ch-row-info { flex: 1; }
+  .ch-row-name { font-weight: 600; font-size: 15px; }
+  .ch-row-subs { font-size: 13px; color: var(--text2); }
+  .subscribe-btn {
+    padding: 10px 20px; border-radius: 20px;
+    background: var(--text); color: var(--bg);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background 0.1s;
+  }
+  .subscribe-btn:hover { background: #ccc; }
+  .subscribe-btn.subscribed {
+    background: var(--bg3); color: var(--text);
+  }
+
+  .description-box {
+    background: var(--bg3); border-radius: 12px;
+    padding: 12px 16px; font-size: 14px; line-height: 1.6;
+    color: var(--text2); cursor: pointer;
+    margin-bottom: 16px;
+  }
+  .description-box .views { font-weight: 600; color: var(--text); font-size: 14px; }
+  .desc-text { margin-top: 6px; }
+  .desc-text.collapsed {
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .show-more { color: var(--text); font-weight: 600; margin-top: 6px; font-size: 13px; }
+
+  /* Comments */
+  .comments-section { padding-top: 8px; }
+  .comments-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+  .comment-input-row { display: flex; gap: 16px; margin-bottom: 24px; }
+  .comment-input-row .avatar { width: 40px; height: 40px; flex-shrink: 0; }
+  .comment-input-wrap { flex: 1; }
+  .comment-input-wrap input {
+    width: 100%; background: none; border: none; border-bottom: 1px solid var(--border);
+    color: var(--text); font-size: 14px; padding: 6px 0; outline: none;
+  }
+  .comment-input-wrap input:focus { border-bottom-color: var(--text); }
+  .comment-input-wrap input::placeholder { color: var(--text3); }
+  .comment-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .cancel-btn {
+    padding: 8px 16px; border-radius: 20px; font-size: 14px;
+    font-weight: 600; cursor: pointer; transition: background 0.1s;
+  }
+  .cancel-btn:hover { background: var(--bg3); }
+  .post-btn {
+    padding: 8px 16px; border-radius: 20px; font-size: 14px;
+    font-weight: 600; background: var(--bg3); color: var(--text3);
+    cursor: pointer;
+  }
+  .post-btn.active { background: #3ea6ff; color: #000; }
+
+  .comment { display: flex; gap: 12px; margin-bottom: 24px; }
+  .c-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+  }
+  .c-body { flex: 1; }
+  .c-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .c-name { font-size: 13px; font-weight: 600; }
+  .c-time { font-size: 12px; color: var(--text3); }
+  .c-text { font-size: 14px; line-height: 1.5; color: var(--text2); }
+  .c-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .c-action { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text2); cursor: pointer; }
+  .c-action:hover { color: var(--text); }
+
+  /* ── Sidebar Queue ── */
+  .queue-col { min-width: 0; }
+  .queue-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+
+  .queue-item {
+    display: flex; gap: 8px; margin-bottom: 8px;
+    cursor: pointer; border-radius: 8px; padding: 4px;
+    transition: background 0.1s;
+  }
+  .queue-item:hover { background: var(--bg2); }
+  .q-thumb {
+    position: relative; width: 168px; flex-shrink: 0;
+    border-radius: 8px; overflow: hidden;
+  }
+  .q-thumb img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .q-duration {
+    position: absolute; bottom: 4px; right: 4px;
+    background: rgba(0,0,0,0.8); color: #fff;
+    font-size: 11px; font-weight: 600; padding: 1px 4px; border-radius: 3px;
+  }
+  .q-info { flex: 1; min-width: 0; padding: 2px 0; }
+  .q-title {
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .q-ch { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .q-stats { font-size: 12px; color: var(--text2); }
+
+  /* ── Home toggle ── */
+  .home-view { }
+  .home-view.hidden { display: none; }
+  .watch-page { }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 4px; }
+
+  /* Responsive */
+  @media (max-width: 1200px) {
+    .watch-page.active { grid-template-columns: 1fr; }
+    .queue-col { display: none; }
+  }
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 72px; }
+    .nav-item { justify-content: center; padding: 0; gap: 0; font-size: 0; }
+    .nav-item svg { margin: 0; }
+    .section-title, .channel-item { display: none; }
+    .logo-text { display: none; }
+    .header-left { width: 88px; }
+    .search-bar { max-width: none; }
+  }
+  @media (max-width: 600px) {
+    :root { --sidebar-w: 0px; }
+    aside { display: none; }
+    .video-grid { grid-template-columns: 1fr; padding: 12px; }
+    .chips-bar { padding: 8px 12px; }
+    .watch-page { padding: 0; }
+    .watch-page.active { padding: 0; }
+    .player-col { padding: 0 12px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="header-left">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="Menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <a href="#" class="logo" onclick="goHome(); return false;">
+      <span class="logo-icon">▶</span>
+      <span class="logo-text">View<span>Tube</span></span>
+    </a>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" placeholder="Search" id="search-input" onkeydown="if(event.key==='Enter') doSearch()">
+    <button class="search-btn" onclick="doSearch()" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+    </button>
+    <button class="mic-btn" aria-label="Voice search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="9" y="2" width="6" height="13" rx="3"/>
+        <path d="M5 10a7 7 0 0014 0"/><line x1="12" y1="20" x2="12" y2="23"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="header-right">
+    <button class="icon-btn" aria-label="Create">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+        <line x1="8" y1="12" x2="8" y2="12"/><line x1="5" y1="12" x2="11" y2="12"/>
+      </svg>
+    </button>
+    <button class="icon-btn" aria-label="Notifications">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>
+      </svg>
+      <span class="badge">3</span>
+    </button>
+    <div class="avatar" onclick="alert('Profile menu')">YU</div>
+  </div>
+</header>
+
+<!-- Layout -->
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="nav-section">
+      <div class="nav-item active" onclick="goHome()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>
+        </svg>
+        Shorts
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        Subscriptions
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
+        </svg>
+        Library
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        History
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <p class="section-title">Subscriptions</p>
+      <div class="channel-item" onclick="setActive(this)">
+        <div class="ch-avatar" style="background:#c00;color:#fff">T</div> TechCrunch
+      </div>
+      <div class="channel-item" onclick="setActive(this)">
+        <div class="ch-avatar" style="background:#1565c0;color:#fff">V</div> Veritasium
+      </div>
+      <div class="channel-item" onclick="setActive(this)">
+        <div class="ch-avatar" style="background:#00695c;color:#fff">K</div> Kurzgesagt
+      </div>
+      <div class="channel-item" onclick="setActive(this)">
+        <div class="ch-avatar" style="background:#6a1b9a;color:#fff">M</div> Marques Brownlee
+      </div>
+      <div class="channel-item" onclick="setActive(this)">
+        <div class="ch-avatar" style="background:#e65100;color:#fff">3</div> 3Blue1Brown
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <p class="section-title">Explore</p>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        Trending
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+        Music
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/>
+        </svg>
+        Gaming
+      </div>
+      <div class="nav-item" onclick="setActive(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+        </svg>
+        News
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Home View -->
+    <div id="home-view" class="home-view">
+      <!-- Chips -->
+      <div class="chips-bar">
+        <button class="chip active" onclick="setChip(this)">All</button>
+        <button class="chip" onclick="setChip(this)">Mixes</button>
+        <button class="chip" onclick="setChip(this)">JavaScript</button>
+        <button class="chip" onclick="setChip(this)">Tech</button>
+        <button class="chip" onclick="setChip(this)">Science</button>
+        <button class="chip" onclick="setChip(this)">Gaming</button>
+        <button class="chip" onclick="setChip(this)">Music</button>
+        <button class="chip" onclick="setChip(this)">Cooking</button>
+        <button class="chip" onclick="setChip(this)">Travel</button>
+        <button class="chip" onclick="setChip(this)">News</button>
+        <button class="chip" onclick="setChip(this)">Films</button>
+        <button class="chip" onclick="setChip(this)">Live</button>
+      </div>
+
+      <!-- Grid -->
+      <div class="video-grid" id="video-grid"></div>
+    </div>
+
+    <!-- Watch Page -->
+    <div id="watch-page" class="watch-page">
+      <div class="player-col">
+        <div class="player-wrap" id="player-wrap">
+          <div class="player-placeholder" id="player-placeholder">
+            <div class="play-big" onclick="playVideo()">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </div>
+            <p style="color:var(--text2);font-size:13px">Click to play</p>
+          </div>
+        </div>
+
+        <h1 class="video-title-large" id="watch-title"></h1>
+
+        <div class="video-actions" id="watch-actions">
+          <button class="action-btn" id="like-btn" onclick="toggleLike()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/>
+              <path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/>
+            </svg>
+            <span id="like-count">48K</span>
+          </button>
+          <button class="action-btn" onclick="this.style.background='#3f3f3f'">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/>
+              <path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/>
+            </svg>
+            Dislike
+          </button>
+          <button class="action-btn" onclick="alert('Share link copied!')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            Share
+          </button>
+          <button class="action-btn" onclick="alert('Saved to Watch Later')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Save
+          </button>
+          <button class="action-btn" onclick="alert('Reported')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="channel-row">
+          <div class="ch-row-thumb" id="watch-ch-thumb" style="background:#1565c0;color:#fff">V</div>
+          <div class="ch-row-info">
+            <div class="ch-row-name" id="watch-ch-name">Veritasium</div>
+            <div class="ch-row-subs" id="watch-ch-subs">15.2M subscribers</div>
+          </div>
+          <button class="subscribe-btn" id="sub-btn" onclick="toggleSubscribe()">Subscribe</button>
+        </div>
+
+        <div class="description-box" id="desc-box" onclick="toggleDesc()">
+          <div class="views" id="watch-stats">2.4M views · 3 months ago</div>
+          <div class="desc-text collapsed" id="desc-text"></div>
+          <div class="show-more" id="show-more-btn">...more</div>
+        </div>
+
+        <div class="comments-section">
+          <div class="comments-title" id="comments-count">1,284 Comments</div>
+          <div class="comment-input-row">
+            <div class="avatar">YU</div>
+            <div class="comment-input-wrap">
+              <input type="text" placeholder="Add a comment..." id="comment-input" onfocus="showCommentBtns()" oninput="updatePostBtn()">
+              <div class="comment-actions" id="comment-actions" style="display:none">
+                <button class="cancel-btn" onclick="cancelComment()">Cancel</button>
+                <button class="post-btn" id="post-btn" onclick="postComment()">Comment</button>
+              </div>
+            </div>
+          </div>
+          <div id="comments-list"></div>
+        </div>
+      </div>
+
+      <div class="queue-col">
+        <div class="queue-title">Up next</div>
+        <div id="queue-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const VIDEOS = [
+  {
+    id:'v1', title:'The Most Mind-Blowing Facts About Black Holes',
+    channel:'Veritasium', chColor:'#1565c0', chInit:'V', subs:'15.2M',
+    views:'4.8M', ago:'2 weeks ago', duration:'18:43',
+    thumb:'https://picsum.photos/seed/bh1/640/360',
+    desc:'We explore the most fascinating and mind-bending aspects of black holes — from event horizons to Hawking radiation. This video will change how you think about space and time.',
+    comments:[
+      {name:'AstroFan99',color:'#e65100',init:'A',time:'1 week ago',text:'This blew my mind. The part about time dilation near the event horizon was genuinely scary.',likes:1240},
+      {name:'SpaceNerd',color:'#6a1b9a',init:'S',time:'5 days ago',text:'Veritasium never disappoints. Best science channel on here by far.',likes:432},
+      {name:'CuriousCat',color:'#00695c',init:'C',time:'3 days ago',text:'I had to rewatch the Penrose diagram section three times. Still confused but in the best way.',likes:318},
+    ]
+  },
+  {
+    id:'v2', title:'I Learned JavaScript in 30 Days — Here\'s What Happened',
+    channel:'DevMastery', chColor:'#f57c00', chInit:'D', subs:'892K',
+    views:'1.1M', ago:'4 days ago', duration:'24:17',
+    thumb:'https://picsum.photos/seed/js30/640/360',
+    desc:'A complete honest account of learning JavaScript from zero to building real projects in just 30 days. Includes resources, mistakes, and tips.',
+    comments:[
+      {name:'NewbieCoder',color:'#c00',init:'N',time:'3 days ago',text:'Currently on day 12 and this video gave me the motivation to keep going. Thank you!',likes:876},
+      {name:'SeniorDev',color:'#1565c0',init:'SD',time:'2 days ago',text:'Good overview but would have liked more emphasis on async/await and the event loop.',likes:234},
+    ]
+  },
+  {
+    id:'v3', title:'Why the Roman Empire Really Fell — New Evidence Changes Everything',
+    channel:'HistoryScope', chColor:'#795548', chInit:'H', subs:'3.4M',
+    views:'9.2M', ago:'1 month ago', duration:'41:09',
+    thumb:'https://picsum.photos/seed/rome1/640/360',
+    desc:'Historians have long debated the fall of Rome. New archaeological and genetic evidence from the last decade reshapes the entire narrative.',
+    comments:[
+      {name:'HistoryBuff',color:'#795548',init:'HB',time:'3 weeks ago',text:'The lead poisoning hypothesis was always interesting to me. Glad they covered it here.',likes:2104},
+    ]
+  },
+  {
+    id:'v4', title:'Building a Full-Stack App with React & Node in 2 Hours',
+    channel:'CodeWithMike', chColor:'#0288d1', chInit:'M', subs:'567K',
+    views:'782K', ago:'6 days ago', duration:'2:04:38',
+    thumb:'https://picsum.photos/seed/react1/640/360',
+    desc:'End-to-end full-stack tutorial: React frontend, Node + Express backend, PostgreSQL database, JWT auth, and deployment to Vercel.',
+    comments:[
+      {name:'ReactDev',color:'#0288d1',init:'R',time:'5 days ago',text:'Finally a tutorial that actually explains WHY you write each line, not just what to type.',likes:567},
+    ]
+  },
+  {
+    id:'v5', title:'The Science of Sleep — Why You\'re Doing It Wrong',
+    channel:'ScienceExplained', chColor:'#2e7d32', chInit:'SE', subs:'7.1M',
+    views:'22M', ago:'3 months ago', duration:'15:28',
+    thumb:'https://picsum.photos/seed/sleep1/640/360',
+    desc:'Matthew Walker\'s research decoded: sleep cycles, REM, sleep debt, and the actual science behind why most people\'s sleep habits are destroying their health.',
+    comments:[
+      {name:'NightOwl',color:'#2e7d32',init:'NO',time:'2 months ago',text:'Watched this at 2am and now I have existential dread about my sleep schedule.',likes:18400},
+      {name:'DocMD',color:'#c62828',init:'DR',time:'1 month ago',text:'As a physician I\'m glad to see accurate sleep science being popularized this well.',likes:4320},
+    ]
+  },
+  {
+    id:'v6', title:'I Tested Every AI Coding Tool in 2025 — Honest Results',
+    channel:'MKBHD', chColor:'#212121', chInit:'MK', subs:'19.3M',
+    views:'3.3M', ago:'2 weeks ago', duration:'22:55',
+    thumb:'https://picsum.photos/seed/ai2025/640/360',
+    desc:'GitHub Copilot, Cursor, Claude, Codeium, Tabnine — I spent 3 weeks using each for real projects. Here are my completely honest rankings.',
+    comments:[
+      {name:'AIEnthusiast',color:'#212121',init:'AI',time:'1 week ago',text:'The Cursor vs Copilot comparison was exactly what I needed. Switching today.',likes:892},
+    ]
+  },
+  {
+    id:'v7', title:'Gordon Ramsay Makes the Perfect Steak — Full Tutorial',
+    channel:'GordonRamsay', chColor:'#b71c1c', chInit:'GR', subs:'22M',
+    views:'45M', ago:'1 year ago', duration:'8:14',
+    thumb:'https://picsum.photos/seed/steak1/640/360',
+    desc:'The definitive guide to cooking the perfect steak. Butter basting, resting, seasoning timing — everything you need to know.',
+    comments:[
+      {name:'HomeCook',color:'#b71c1c',init:'HC',time:'11 months ago',text:'Tried this last night. My family thought I\'d secretly taken cooking lessons.',likes:32100},
+    ]
+  },
+  {
+    id:'v8', title:'The Entire History of Earth in 101 Minutes',
+    channel:'KurzgesagtEN', chColor:'#6a1b9a', chInit:'K', subs:'21M',
+    views:'67M', ago:'8 months ago', duration:'1:41:22',
+    thumb:'https://picsum.photos/seed/earth1/640/360',
+    desc:'From the Big Bang to right now — the complete history of our planet, beautifully animated and scientifically accurate.',
+    comments:[
+      {name:'EarthLover',color:'#6a1b9a',init:'EL',time:'7 months ago',text:'Watched this with my kids. Best educational content I\'ve found for children and adults alike.',likes:15600},
+    ]
+  },
+  {
+    id:'v9', title:'Tokyo Street Food Tour — Hidden Gems Only Locals Know',
+    channel:'FoodRanger', chColor:'#e91e63', chInit:'FR', subs:'6.8M',
+    views:'8.9M', ago:'5 months ago', duration:'31:47',
+    thumb:'https://picsum.photos/seed/tokyo1/640/360',
+    desc:'We skip the tourist spots and dive into Tokyo\'s best kept food secrets: standing ramen bars, hidden izakayas, and a 3am tsukiji market breakfast.',
+    comments:[
+      {name:'FoodieTravel',color:'#e91e63',init:'FT',time:'4 months ago',text:'Booked my flights immediately after watching this. No regrets.',likes:4780},
+    ]
+  },
+  {
+    id:'v10', title:'Why Chess Engines Are Getting Worse on Purpose',
+    channel:'GothamChess', chColor:'#f9a825', chInit:'GC', subs:'4.5M',
+    views:'2.1M', ago:'3 weeks ago', duration:'16:33',
+    thumb:'https://picsum.photos/seed/chess1/640/360',
+    desc:'The fascinating story of how Stockfish developers deliberately introduced weaker play — and the competitive chess drama that followed.',
+    comments:[
+      {name:'ChessFan',color:'#f9a825',init:'CF',time:'2 weeks ago',text:'The bit about Leela Chess Zero vs Stockfish made me fall down a 3-hour rabbit hole.',likes:1890},
+    ]
+  },
+  {
+    id:'v11', title:'How I Built a $2M SaaS While Working Full-Time',
+    channel:'IndieHackers', chColor:'#00838f', chInit:'IH', subs:'1.2M',
+    views:'4.4M', ago:'6 weeks ago', duration:'45:12',
+    thumb:'https://picsum.photos/seed/saas1/640/360',
+    desc:'Full story: idea validation, building in public, first $1 in revenue, first $100k MRR, and the moment I quit my job. No fluff.',
+    comments:[
+      {name:'Entrepreneur',color:'#00838f',init:'E',time:'5 weeks ago',text:'The part about ignoring growth metrics for the first 6 months was counterintuitive but makes total sense.',likes:2340},
+    ]
+  },
+  {
+    id:'v12', title:'LIVE: 24-Hour Lo-Fi Hip Hop Radio — Study & Focus',
+    channel:'ChilledCow', chColor:'#4527a0', chInit:'CC', subs:'12M',
+    views:'LIVE', ago:'', duration:'', isLive:true,
+    thumb:'https://picsum.photos/seed/lofi1/640/360',
+    desc:'24/7 lo-fi beats to relax, study, and focus. No ads during the stream.',
+    comments:[
+      {name:'StudyMode',color:'#4527a0',init:'SM',time:'Just now',text:'This channel has been open in my browser for 3 years at this point.',likes:7800},
+    ]
+  },
+];
+
+let currentVideo = null;
+let liked = false;
+let subscribed = false;
+let descExpanded = false;
+
+function renderGrid(videos) {
+  const grid = document.getElementById('video-grid');
+  grid.innerHTML = videos.map(v => `
+    <div class="video-card" onclick="openVideo('${v.id}')">
+      <div class="thumb-wrap">
+        <img src="${v.thumb}" alt="${v.title}" loading="lazy">
+        ${v.isLive ? `<span class="live-badge">● LIVE</span>` : `<span class="duration">${v.duration}</span>`}
+        <div class="hover-progress"></div>
+      </div>
+      <div class="video-meta">
+        <div class="ch-thumb" style="background:${v.chColor};color:#fff" onclick="event.stopPropagation()">${v.chInit}</div>
+        <div class="video-info">
+          <div class="video-title">${v.title}</div>
+          <div class="ch-name">${v.channel}</div>
+          <div class="video-stats">${v.views} views${v.ago ? ' · '+v.ago : ''}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderQueue(currentId) {
+  const others = VIDEOS.filter(v => v.id !== currentId);
+  document.getElementById('queue-list').innerHTML = others.map(v => `
+    <div class="queue-item" onclick="openVideo('${v.id}')">
+      <div class="q-thumb">
+        <img src="${v.thumb}" alt="${v.title}" loading="lazy">
+        ${v.isLive ? `<span class="q-duration" style="background:red">LIVE</span>` : `<span class="q-duration">${v.duration}</span>`}
+      </div>
+      <div class="q-info">
+        <div class="q-title">${v.title}</div>
+        <div class="q-ch">${v.channel}</div>
+        <div class="q-stats">${v.views} views</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderComments(comments) {
+  const colors = ['#1565c0','#6a1b9a','#2e7d32','#b71c1c','#e65100','#f57c00'];
+  document.getElementById('comments-list').innerHTML = comments.map((c,i) => `
+    <div class="comment">
+      <div class="c-avatar" style="background:${c.color};color:#fff">${c.init}</div>
+      <div class="c-body">
+        <div class="c-header">
+          <span class="c-name">@${c.name}</span>
+          <span class="c-time">${c.time}</span>
+        </div>
+        <div class="c-text">${c.text}</div>
+        <div class="c-actions">
+          <span class="c-action" onclick="likeComment(this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/>
+            </svg>
+            ${c.likes.toLocaleString()}
+          </span>
+          <span class="c-action">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/>
+            </svg>
+          </span>
+          <span class="c-action">Reply</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openVideo(id) {
+  const v = VIDEOS.find(x => x.id === id);
+  if (!v) return;
+  currentVideo = v;
+  liked = false; subscribed = false; descExpanded = false;
+
+  document.getElementById('home-view').classList.add('hidden');
+  const wp = document.getElementById('watch-page');
+  wp.classList.add('active');
+
+  document.getElementById('watch-title').textContent = v.title;
+  document.getElementById('watch-ch-name').textContent = v.channel;
+  document.getElementById('watch-ch-subs').textContent = v.subs + ' subscribers';
+  const chThumb = document.getElementById('watch-ch-thumb');
+  chThumb.textContent = v.chInit;
+  chThumb.style.background = v.chColor;
+  document.getElementById('watch-stats').textContent = (v.isLive ? 'LIVE' : v.views + ' views') + (v.ago ? ' · ' + v.ago : '');
+  document.getElementById('desc-text').textContent = v.desc;
+  document.getElementById('desc-text').className = 'desc-text collapsed';
+  document.getElementById('show-more-btn').textContent = '...more';
+  document.getElementById('like-btn').className = 'action-btn';
+  document.getElementById('like-count').textContent = '48K';
+  document.getElementById('sub-btn').className = 'subscribe-btn';
+  document.getElementById('sub-btn').textContent = 'Subscribe';
+  document.getElementById('comments-count').textContent = (v.comments.length * 312 + v.comments.length).toLocaleString() + ' Comments';
+  document.getElementById('player-placeholder').style.display = 'flex';
+  document.getElementById('comment-actions').style.display = 'none';
+  document.getElementById('comment-input').value = '';
+
+  renderComments(v.comments);
+  renderQueue(id);
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById('home-view').classList.remove('hidden');
+  document.getElementById('watch-page').classList.remove('active');
+  currentVideo = null;
+  window.scrollTo(0, 0);
+}
+
+function playVideo() {
+  document.getElementById('player-placeholder').style.display = 'none';
+  const wrap = document.getElementById('player-wrap');
+  const iframe = document.createElement('iframe');
+  iframe.src = 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1';
+  iframe.allow = 'autoplay; encrypted-media';
+  wrap.appendChild(iframe);
+}
+
+function toggleLike() {
+  liked = !liked;
+  const btn = document.getElementById('like-btn');
+  const cnt = document.getElementById('like-count');
+  if (liked) {
+    btn.className = 'action-btn like-active';
+    cnt.textContent = '48.1K';
+  } else {
+    btn.className = 'action-btn';
+    cnt.textContent = '48K';
+  }
+}
+
+function toggleSubscribe() {
+  subscribed = !subscribed;
+  const btn = document.getElementById('sub-btn');
+  if (subscribed) {
+    btn.className = 'subscribe-btn subscribed';
+    btn.textContent = '✓ Subscribed';
+  } else {
+    btn.className = 'subscribe-btn';
+    btn.textContent = 'Subscribe';
+  }
+}
+
+function toggleDesc() {
+  descExpanded = !descExpanded;
+  const dt = document.getElementById('desc-text');
+  const sm = document.getElementById('show-more-btn');
+  if (descExpanded) {
+    dt.className = 'desc-text';
+    sm.textContent = 'Show less';
+  } else {
+    dt.className = 'desc-text collapsed';
+    sm.textContent = '...more';
+  }
+}
+
+function setChip(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setActive(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  s.style.display = s.style.display === 'none' ? '' : 'none';
+}
+
+function showCommentBtns() {
+  document.getElementById('comment-actions').style.display = 'flex';
+}
+
+function updatePostBtn() {
+  const val = document.getElementById('comment-input').value.trim();
+  document.getElementById('post-btn').className = val ? 'post-btn active' : 'post-btn';
+}
+
+function cancelComment() {
+  document.getElementById('comment-input').value = '';
+  document.getElementById('comment-actions').style.display = 'none';
+  document.getElementById('post-btn').className = 'post-btn';
+}
+
+function postComment() {
+  const input = document.getElementById('comment-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const list = document.getElementById('comments-list');
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `
+    <div class="c-avatar" style="background:#065fd4;color:#fff">YU</div>
+    <div class="c-body">
+      <div class="c-header"><span class="c-name">@You</span><span class="c-time">Just now</span></div>
+      <div class="c-text">${text}</div>
+      <div class="c-actions">
+        <span class="c-action"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg> 0</span>
+        <span class="c-action">Reply</span>
+      </div>
+    </div>`;
+  list.prepend(div);
+  cancelComment();
+}
+
+function likeComment(el) {
+  el.style.color = '#3ea6ff';
+}
+
+function doSearch() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!q) return;
+  goHome();
+  const filtered = VIDEOS.filter(v =>
+    v.title.toLowerCase().includes(q) ||
+    v.channel.toLowerCase().includes(q) ||
+    v.desc.toLowerCase().includes(q)
+  );
+  renderGrid(filtered.length ? filtered : VIDEOS);
+  document.getElementById('search-input').value = '';
+}
+
+// Init
+renderGrid(VIDEOS);
+</script>
+</body>
+</html>
